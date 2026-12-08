@@ -175,7 +175,10 @@ export function mountArt(el) {
     gl.uniform2f(U.R, w, h);
     if (rings) { // where the rings sit: beside the words on wide screens, under them on narrow ones (world units at the focal plane)
       const a = w / h, half = 6 / 1.85;
-      if (a >= 1.1) gl.uniform3f(U.O, half * a * 0.22, 0.05, Math.min(0.7, 0.18 * a + 0.38)); else gl.uniform3f(U.O, 0, -half * 0.22, Math.min(0.62, a * 0.85));
+      // data-ring="x,y,size" places them by hand: x and y from -1 to 1 across the frame (social cards use it)
+      const by = el.dataset.ring?.split(',').map(Number);
+      if (by?.length === 3) gl.uniform3f(U.O, half * a * by[0], half * by[1], by[2]);
+      else if (a >= 1.1) gl.uniform3f(U.O, half * a * 0.22, 0.05, Math.min(0.7, 0.18 * a + 0.38)); else gl.uniform3f(U.O, 0, -half * 0.22, Math.min(0.62, a * 0.85));
     }
   };
   let started = 0;

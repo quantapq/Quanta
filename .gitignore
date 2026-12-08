@@ -3,3 +3,5 @@ dev/data/
 # internal research notes, kept local
 NOSTRA-REVERSE-ENGINEERING.md
 .env
+# X launch kit (internal, not deployed)
+web/_kit/

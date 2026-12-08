@@ -1,88 +1,95 @@
 # Quanta
 
-Blockchain proof-of-work post-quantum: setiap payment membawa dua tanda tangan, **ML-DSA-65** (FIPS 204) dan
-**SLH-DSA-SHA2-128s** (FIPS 205). Token $QNTA launch di Robinhood Chain; nanti dijembatani satu arah ke chain Quanta.
+A post-quantum proof-of-work blockchain. Every payment carries two signatures from two different kinds of maths,
+**ML-DSA-65** (NIST FIPS 204, lattices) and **SLH-DSA-SHA2-128s** (NIST FIPS 205, hashes), and a node accepts it only
+if both check out. The $QNTA token launches on Robinhood Chain first; later, a one-way bridge swaps it for coins on
+Quanta's own chain.
 
-Situs: https://quantapq.xyz · X: [@quanta_pq](https://x.com/quanta_pq)
+Site: https://quantapq.xyz · X: [@quanta_pq](https://x.com/quanta_pq)
 
-## Menjalankan
+## Run it
 
 ```sh
 npm install
 npm run dev          # http://localhost:4310
 ```
 
-Server dev menyajikan semua halaman dan menjalankan **devnet sungguhan** di `/api`: PoW scrypt, verifikasi dua
-signature, mempool, faucet, dan endpoint kerja untuk miner browser. Datanya disimpan di `dev/data/chain.json`.
-Hapus file itu untuk mulai dari blok 0.
+The dev server serves every page and runs a **real devnet** under `/api`: scrypt proof of work, dual-signature
+verification, a mempool, a faucet, and work endpoints for the browser miner. Chain data lives in
+`dev/data/chain.json`; delete that file to start again from block 0.
 
-| Halaman | URL | Isi |
+| Page | URL | What it does |
 |---|---|---|
-| Landing | `/` | Hero, statistik live, rantai blok live, anatomi payment, demo PoW, prinsip, roadmap, token, FAQ |
-| Explorer | `/explorer/` | Overview, blok, payment, address, pencarian instan (`/` untuk fokus) |
-| Wallet | `/wallet/` | Buat (24 kata + kuis 3 kata), restore, watch-only, kirim, terima (QR + link), aktivitas, pengaturan, auto-lock |
-| Faucet | `/faucet/` | 2 QNTA sekali sehari per address, struk 7 konfirmasi |
-| Miner | `/miner/` | Mining scrypt di Web Worker, jumlah thread, hashrate, log |
-| Break it | `/proof/` | Ambil payment asli, verifikasi kedua signature, ubah 1 bit, lalu verifikasi lagi |
+| Home | `/` | Hero, live stats, live block chain, anatomy of a payment, practice PoW chain, principles, roadmap, token, FAQ |
+| Explorer | `/explorer/` | Overview, blocks, payments, addresses, instant search (`/` to focus) |
+| Wallet | `/wallet/` | Create (24 words + 3-word check), restore, watch-only, send, receive (QR + link), activity, settings, auto-lock |
+| Faucet | `/faucet/` | 2 QNTA once a day per address, with a 7-confirmation receipt |
+| Miner | `/miner/` | scrypt mining in Web Workers, thread count, hashrate, log |
+| Break it | `/proof/` | Take a real payment, verify both signatures, flip one bit, verify again |
 
-## Struktur
+## Layout
 
 ```
-dev/server.mjs              server dev + devnet (API: status, blok, payment, akun, pencarian, faucet, kerja miner, admin)
+dev/server.mjs              dev server + devnet (API: status, blocks, payments, accounts, search, faucet, miner work, admin)
 web/
-  index.html                landing
-  explorer/ faucet/ miner/ proof/ wallet/
-  assets/css/kit.css        design system (token, tipografi, label section, link, tombol, form, tabel, section gelap)
+  index.html                home page
+  explorer/ faucet/ miner/ proof/ wallet/ admin/
+  assets/css/kit.css        design system (tokens, type, section labels, links, buttons, forms, tables, dark sections)
   assets/css/home.css app.css wallet.css
-  assets/js/config.js       NAMA, TICKER, LINK: ganti brand di sini
-  assets/js/site.js         header, menu layar penuh, footer, animasi reveal, helper API dan format
-  assets/js/ribbon.js       visual WebGL: strands (chrome), streaks (cahaya di gelap), vortex (sutra)
-  assets/js/protocol.js     protokol Quanta: address, payment v1/v2, tanda tangan, header blok, PoW
-  assets/js/wallet-worker.js  kunci privat hanya ada di sini (dihapus saat lock)
+  assets/js/config.js       name, ticker, links and token settings: change the brand here
+  assets/js/site.js         header, full-screen menu, footer, entry loader, reveal animations, API and format helpers
+  assets/js/ribbon.js       WebGL art: strands, streaks (light on dark), vortex, rings (raymarched linked rings)
+  assets/js/protocol.js     the Quanta protocol: addresses, payments v1/v2, signatures, block headers, PoW
+  assets/js/wallet-worker.js  private keys live only here (wiped on lock)
   assets/js/mine-worker.js proof-worker.js
+deploy/                     systemd service and nginx config for the VPS
 ```
 
-## Protokol (v1, devnet)
+## Protocol (v1, devnet)
 
-- Address: `0x` + `sha256("Quanta address v1\n" || pk ML-DSA || pk SLH-DSA)`
-- Payment v1 (membawa kunci publik) 13.210 byte; v2 (kunci sudah tercatat di chain) 11.258 byte
-- Pesan yang ditandatangani: `"Quanta payment v1\n" + nama network + "\n" + genesis id + field`
-- Blok: header 117 byte, `id = sha256("Quanta block v1\n" || header)`, PoW `scrypt(header, header, N=4096, r=8, p=1)`
-- 24 kata = BIP39 English (256 bit). Kunci diturunkan dengan `SHA-512("Quanta keys v1\n…")`, tanpa HD path
-- File wallet: scrypt (N=2^16) → AES-256-GCM, disimpan di `localStorage` browser
+- Address: `0x` + `sha256("Quanta address v1\n" || ML-DSA public key || SLH-DSA public key)`
+- Payment v1 (carries the public keys) is 13,210 bytes; v2 (keys already on chain) is 11,258 bytes
+- Signed message: `"Quanta payment v1\n" + network name + "\n" + genesis id + fields`
+- Block: 117-byte header, `id = sha256("Quanta block v1\n" || header)`, PoW `scrypt(header, header, N=4096, r=8, p=1)`
+- 24 words = BIP39 English (256 bits). Keys are derived with `SHA-512("Quanta keys v1\n…")`, no HD path
+- Wallet file: scrypt (N=2^16) → AES-256-GCM, stored in the browser's `localStorage`
 
-## Sebelum produksi
+## Before production
 
-- **Node sungguhan.** `dev/server.mjs` hanya satu proses tanpa peer, dengan difficulty sederhana. Untuk testnet publik
-  dibutuhkan node P2P yang memakai label dan parameter Quanta, lalu `API_BASE` di
-  `config.js` diarahkan ke node itu.
-- **Bundling.** Server dev menulis ulang import `@noble/…` menjadi `/node_modules/…`. Untuk produksi, bundle
-  `web/assets/js/*.js` (termasuk worker) dengan esbuild/Vite dan host sebagai situs statis.
-- **Audit.** Kode wallet dan protokol belum direview pihak luar.
-- Isi `TOKEN` di `config.js` saat token diluncurkan, serta link X/GitHub/email di `BRAND`.
+- **A real node.** `dev/server.mjs` is a single process with no peers and simple difficulty. A public testnet needs
+  P2P nodes that use Quanta's labels and parameters, with `API_BASE` in `config.js` pointed at them.
+- **Bundling.** The dev server rewrites `@noble/…` imports to `/node_modules/…`. For production, bundle
+  `web/assets/js/*.js` (workers included) with esbuild or Vite and host the result as a static site.
+- **Review.** The wallet and protocol code have not been reviewed by an outside party yet.
 
-## Admin panel (X dan CA)
+## Admin panel (X link and contract address)
 
-Token $QNTA launch di **Robinhood Chain**. Link X dan contract address (CA) diubah dari admin panel, tanpa edit kode:
+$QNTA launches on **Robinhood Chain**. The X link and the contract address (CA) are changed from the admin panel,
+with no code edits:
 
-- Buka `http://localhost:4310/admin/`, lalu login dengan password admin.
-- Password: isi env `QUANTA_ADMIN_PASSWORD` saat menjalankan server. Kalau tidak diisi, server membuat password acak dan menyimpannya di `dev/data/admin-password.txt` (lokasinya dicetak di log saat start).
-- Nilai disimpan di `dev/data/site.json` dan langsung dipakai semua halaman lewat `GET /api/site`:
-  - link X di menu dan footer
-  - CA (dengan tombol Copy) di hero dan di bagian $QNTA
-- Kalau CA kosong, beranda menampilkan "Contract address announced at launch".
-- Keamanan:
-  - Login maksimal 5 kali salah per 15 menit per IP.
-  - Sesi berlaku 2 jam dan token hanya disimpan di tab browser.
-  - Input divalidasi di server: X harus link `x.com`/`twitter.com` atau `@nama`, CA harus `0x` + 40 hex.
-- Kalau node tidak bisa dihubungi (misalnya web di-host statis), dipakai nilai cadangan dari `web/assets/js/config.js` (`BRAND.x`, `TOKEN.address`).
-- Di produksi, jalankan admin hanya lewat HTTPS dan pakai password yang kuat.
+- Open `/admin/` and sign in with the admin password.
+- Password: set the `QUANTA_ADMIN_PASSWORD` environment variable when starting the server. If it is not set, the
+  server generates a random one and saves it to `dev/data/admin-password.txt` (the path is printed at start).
+- Values are saved to `dev/data/site.json` and used by every page through `GET /api/site`:
+  - the X link in the menu and footer
+  - the CA, with a Copy button, in the hero and the $QNTA section
+- While the CA is empty, the home page shows "Contract address announced at launch".
+- Security:
+  - At most 5 failed sign-ins per 15 minutes per IP.
+  - Sessions last 2 hours; the token is kept only in that browser tab.
+  - Input is validated on the server: X must be an `x.com`/`twitter.com` link or an `@handle`, and the CA must be
+    `0x` + 40 hex characters.
+- If the node cannot be reached (for example, the site is hosted statically), the fallbacks in
+  `web/assets/js/config.js` are used (`BRAND.x`, `TOKEN.address`).
+- In production, serve the admin panel only over HTTPS and use a strong password.
 
 ## Deploy (VPS)
 
-Server produksi memakai file di `deploy/`:
+Production uses the files in `deploy/`:
 
-- `quanta.service`: layanan systemd. Berjalan sebagai user `quanta` di `/opt/quanta`, hanya di `127.0.0.1:4310`. Password admin dibaca dari `/etc/quanta.env`.
-- `nginx-quantapq.xyz.conf`: reverse proxy untuk `quantapq.xyz` dan `www`. HTTPS ditambahkan dengan `certbot --nginx -d quantapq.xyz -d www.quantapq.xyz` setelah DNS mengarah ke VPS.
+- `quanta.service`: a systemd service. It runs as user `quanta` from `/opt/quanta`, listening only on
+  `127.0.0.1:4310`, and reads the admin password from `/etc/quanta.env`.
+- `nginx-quantapq.xyz.conf`: the reverse proxy for `quantapq.xyz` and `www`. HTTPS is added with
+  `certbot --nginx -d quantapq.xyz -d www.quantapq.xyz` once DNS points at the server.
 
-Update kode di server: `cd /opt/quanta && git pull && systemctl restart quanta`.
+To update the server: `cd /opt/quanta && git pull && systemctl restart quanta`.
