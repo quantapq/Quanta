@@ -144,7 +144,7 @@ function footer() {
     </div>
     <div class="foot-legal">
       <p>${BRAND.name} is experimental software on a public ${BRAND.network.toLowerCase()}. ${BRAND.network} coins have no value and can be reset. Nothing on this website is an offer or solicitation to buy or sell any asset, or financial advice. The code has not had an outside review yet: don't use it to hold anything of value.</p>
-      <div class="row"><span>© ${new Date().getFullYear()} ${BRAND.name}</span><span>ML-DSA-65 · SLH-DSA-SHA2-128s</span><a href="${BRAND.github}">Open source</a></div>
+      <div class="row"><span>© ${new Date().getFullYear()} ${BRAND.name}</span><span>ML-DSA-65 · SLH-DSA-SHA2-128s</span><a href="${BRAND.github}" target="_blank" rel="noopener">Open source ↗</a></div>
     </div>
     <div class="foot-mark" aria-hidden="true"><span class="w">${BRAND.name}</span>${MARK}<span class="w">$${BRAND.ticker}</span></div>
   </div>`;
@@ -155,6 +155,7 @@ function footer() {
 export const siteSettings = api('/site', { timeout: 8000 }).then((s) => ({ x: s.x || BRAND.x, ca: s.ca || TOKEN.address, chain: s.chain || TOKEN.chain }), () => ({ x: BRAND.x, ca: TOKEN.address, chain: TOKEN.chain }));
 export function applySite(s) {
   $$('a[data-x]').forEach((a) => (a.href = s.x));
+  $$('a[data-github]').forEach((a) => (a.href = BRAND.github));
   $$('[data-ca]').forEach((el) => {
     // data-ca-always (the hero): stays in view before launch and says so; the others only appear once there is an address
     const always = el.hasAttribute('data-ca-always');

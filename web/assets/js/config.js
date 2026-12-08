@@ -8,7 +8,7 @@ export const BRAND = {
   network: 'Devnet', // shown in tags: Devnet, Testnet, Mainnet
   email: 'hello@quantapq.xyz',
   x: 'https://x.com/quanta_pq', // fallback; the admin panel's value wins
-  github: 'https://github.com/', // your GitHub organisation
+  github: 'https://github.com/quantapq/Quanta', // the code
 };
 
 // Where the node's API answers. Empty = the same site (the dev server serves both). For a separate node:
