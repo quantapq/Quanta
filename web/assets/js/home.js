@@ -18,7 +18,7 @@ async function refresh() {
       <span class="small muted">Block</span><span class="h num">${n(b.height)}</span>
       <span class="small muted">${b.payments} payment${b.payments === 1 ? '' : 's'}<br>${ago(b.time)}</span></a>`).join('');
   shown = new Set(blocks.map((b) => b.id));
-  $('#network .chain-head [data-live="networkName"]').textContent = 'devnet';
+  $('#network .chain-head [data-live="networkName"]').textContent = BRAND.network.toLowerCase();
 }
 onChain(() => refresh().catch(() => { ['height', 'power', 'dayPayments', 'accounts'].forEach((k) => put(k, '–')); put('ago', 'The node isn’t answering right now.'); }));
 setInterval(() => lastTime && put('ago', `Newest block ${ago(lastTime)}.`), 1000);

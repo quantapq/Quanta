@@ -125,7 +125,7 @@ function header(app) {
   // A dot for the node: green when it answers
   const dot = $('[data-net-dot]', h), word = $('[data-net-word]', h);
   const ping = async () => {
-    try { const s = await api('/status', { timeout: 8000 }); dot.className = 'dot live'; dot.parentElement.title = `${s.network} · block ${n(s.height)}`; word.textContent = BRAND.network; }
+    try { const s = await api('/status', { timeout: 8000 }); dot.className = 'dot live'; dot.parentElement.title = `${s.network} · block ${n(s.height)}`; word.textContent = s.label || BRAND.network; }
     catch { dot.className = 'dot down'; dot.parentElement.title = 'The node isn’t answering'; word.textContent = 'Offline'; }
   };
   ping(); setInterval(() => !document.hidden && ping(), 20000);

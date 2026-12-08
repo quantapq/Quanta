@@ -5,7 +5,7 @@ export const BRAND = {
   ticker: 'QNTA',
   unit: 'Q', // short symbol next to amounts
   tagline: 'The post-quantum blockchain',
-  network: 'Devnet', // shown in tags: Devnet, Testnet, Mainnet
+  network: 'Testnet', // shown in tags: Devnet, Testnet, Mainnet (the node's own label wins once it answers)
   email: 'hello@quantapq.xyz',
   x: 'https://x.com/quanta_pq', // fallback; the admin panel's value wins
   github: 'https://github.com/quantapq/Quanta', // the code

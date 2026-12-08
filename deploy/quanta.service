@@ -1,7 +1,7 @@
-# /etc/systemd/system/quanta.service: Quanta site, devnet and admin API for quantapq.xyz
+# /etc/systemd/system/quanta.service: Quanta site, testnet seed node and admin API for quantapq.xyz
 # The admin password goes in /etc/quanta.env (chmod 600):  QUANTA_ADMIN_PASSWORD=…
 [Unit]
-Description=Quanta site + devnet + admin API (quantapq.xyz)
+Description=Quanta site + testnet seed node + admin API (quantapq.xyz)
 After=network-online.target
 Wants=network-online.target
 
@@ -10,6 +10,9 @@ User=quanta
 Group=quanta
 WorkingDirectory=/opt/quanta
 Environment=NODE_ENV=production PORT=4310 HOST=127.0.0.1 TRUST_PROXY=1
+# the seed of the public testnet: it runs the faucet (filled by its own house miner) and tells peers its address.
+# PEERS is empty because this node is the seed; other nodes find it by default.
+Environment=NETWORK=testnet FAUCET=1 SELF_URL=https://quantapq.xyz PEERS=
 EnvironmentFile=/etc/quanta.env
 ExecStart=/usr/bin/node dev/server.mjs
 Restart=always

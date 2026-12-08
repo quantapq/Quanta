@@ -202,7 +202,7 @@ const SCREENS = {
         <div class="muted small" id="bal-sub" style="margin-top:12px"></div>
         <div class="addr-line"><span class="mono small break">${mine()}</span><button class="btn ghost small" data-copy="${mine()}" data-what="Address copied" type="button">Copy</button></div>
         <div class="actions">${S.unlocked ? '<a class="btn" href="#/send">Send</a>' : ''}<a class="btn ghost" href="#/receive">Receive</a>
-          <a class="btn ghost" href="/faucet/?address=${mine()}">Get devnet coins</a><a class="btn ghost" href="/miner/?address=${mine()}">Mine to it</a></div>
+          <a class="btn ghost" href="/faucet/?address=${mine()}">Get testnet coins</a><a class="btn ghost" href="/miner/?address=${mine()}">Mine to it</a></div>
       </div>
       <div><div class="list-head"><h2 class="h-m">Recent activity</h2><a class="more" href="#/activity">All →</a></div><div id="recent"><div class="empty"><span class="skel">Loading</span></div></div></div></div>`);
     refreshNumbers();

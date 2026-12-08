@@ -9,14 +9,55 @@ Site: https://quantapq.xyz · X: [@quanta_pq](https://x.com/quanta_pq)
 
 ## Run it
 
+Node.js 22 or later.
+
 ```sh
 npm install
-npm run dev          # http://localhost:4310
+npm run dev          # a testnet node and the site, at http://localhost:4310
 ```
 
-The dev server serves every page and runs a **real devnet** under `/api`: scrypt proof of work, dual-signature
-verification, a mempool, a faucet, and work endpoints for the browser miner. Chain data lives in
-`dev/data/chain.json`; delete that file to start again from block 0.
+`npm run dev` starts a **node of the public testnet**: it finds the seed at `https://quantapq.xyz`, downloads the
+chain and checks every block itself (proof of work, the header, sizes, times, balances and both signatures of every
+payment), then keeps up with its peers. It also serves every page, so the wallet, explorer and miner run against your
+own node. Chain data lives in `dev/data/testnet-chain.json`; delete that file to download the chain again.
+
+`NETWORK=devnet npm run dev` runs the old single-node devnet instead (`dev/data/chain.json`), with no peers.
+
+### Mine from a terminal
+
+```sh
+npm run miner -- --address 0x…                                   # mine on quantapq.xyz
+npm run miner -- --address 0x… --node http://localhost:4310 --threads 4
+```
+
+The address is a Quanta address (0x and 64 characters) from the wallet. The miner asks the node for work, runs
+scrypt on every thread you give it and sends back each block it finds. Testnet coins have no value.
+
+### Run a public node
+
+Give the node its public address so other nodes can push blocks to it, and open it to the internet (directly, or
+behind nginx as in `deploy/`):
+
+```sh
+HOST=0.0.0.0 SELF_URL=https://node.example.com npm run dev
+```
+
+| Setting | What it does |
+|---|---|
+| `NETWORK` | `testnet` (default) or `devnet` |
+| `PEERS` | nodes to start from, comma-separated (default: the seed, `https://quantapq.xyz`) |
+| `SELF_URL` | this node's public address, told to peers. Without it the node still keeps up, by asking its peers |
+| `FAUCET=1` | run a faucet; on the testnet its coins come from this node's own mining |
+| `HOUSE_MINER=1`, `MINER_ADDRESS` | mine a few tries a second on the node itself |
+| `DATA_DIR` | where the chain, keys and settings are kept (default `dev/data`) |
+| `ALLOW_PRIVATE_PEERS=1` | accept peers on localhost or private addresses, to run several nodes on one machine |
+
+How nodes talk: plain HTTP(S) JSON under `/api/p2p/` (`hello`, `peers`, `announce`, `locate`, `blocks`, `block`,
+`branch`, `payment`, `waiting`). A node greets its peers every few seconds. If a peer holds more work it finds where
+the two chains meet (a block locator), takes the peer's blocks from there and checks each one; a heavier branch
+replaces its own chain, at most 1,000 blocks back. If a peer holds less, it pushes its blocks to that peer, so a node
+that can't be reached still gets its blocks out. New blocks and payments are passed on to every peer. A peer that
+sends an invalid block is ignored for an hour.
 
 | Page | URL | What it does |
 |---|---|---|
@@ -30,7 +71,8 @@ verification, a mempool, a faucet, and work endpoints for the browser miner. Cha
 ## Layout
 
 ```
-dev/server.mjs              dev server + devnet (API: status, blocks, payments, accounts, search, faucet, miner work, admin)
+dev/server.mjs              the node: site, chain, peers (API: status, blocks, payments, accounts, search, faucet, miner work, p2p, admin)
+tools/miner.mjs             terminal miner (worker threads, any node)
 web/
   index.html                home page
   explorer/ faucet/ miner/ proof/ wallet/ admin/
@@ -45,7 +87,11 @@ web/
 deploy/                     systemd service and nginx config for the VPS
 ```
 
-## Protocol (v1, devnet)
+## Protocol (v1, testnet and devnet)
+
+- Networks: `quanta-testnet-1` (block 0 fixed in time, nothing allocated before block 1) and `quanta-devnet-1`
+  (one node; its faucet holds 5,000 QNTA from block 0). The network name and block 0's id are in every signed
+  message, so a payment for one network is refused on the other.
 
 - Address: `0x` + `sha256("Quanta address v1\n" || ML-DSA public key || SLH-DSA public key)`
 - Payment v1 (carries the public keys) is 13,210 bytes; v2 (keys already on chain) is 11,258 bytes
@@ -56,8 +102,9 @@ deploy/                     systemd service and nginx config for the VPS
 
 ## Before production
 
-- **A real node.** `dev/server.mjs` is a single process with no peers and simple difficulty. A public testnet needs
-  P2P nodes that use Quanta's labels and parameters, with `API_BASE` in `config.js` pointed at them.
+- **Node links.** Testnet nodes talk over plain HTTP(S). Before mainnet, links between nodes move to the encrypted,
+  post-quantum transport on the roadmap (ML-KEM-768 with X25519), and peer handling gets limits per peer.
+- **Mining.** Proof of work is still scrypt with a simple difficulty rule; RandomX comes before mainnet.
 - **Bundling.** The dev server rewrites `@noble/…` imports to `/node_modules/…`. For production, bundle
   `web/assets/js/*.js` (workers included) with esbuild or Vite and host the result as a static site.
 - **Review.** The wallet and protocol code have not been reviewed by an outside party yet.
@@ -92,4 +139,10 @@ Production uses the files in `deploy/`:
 - `nginx-quantapq.xyz.conf`: the reverse proxy for `quantapq.xyz` and `www`. HTTPS is added with
   `certbot --nginx -d quantapq.xyz -d www.quantapq.xyz` once DNS points at the server.
 
-To update the server: `cd /opt/quanta && git pull && systemctl restart quanta`.
+The service runs the **testnet seed**: `NETWORK=testnet FAUCET=1 SELF_URL=https://quantapq.xyz`. Its faucet starts
+empty and fills from its own house miner (10 QNTA a block). nginx allows bodies up to 4 MB on `/api/p2p/`, where
+other nodes push blocks.
+
+To update the server: `cd /opt/quanta && git pull && systemctl daemon-reload && systemctl restart quanta`, and after
+changing the nginx file, `nginx -t && systemctl reload nginx`. The devnet's chain (`dev/data/chain.json`) is kept and
+not used by the testnet.

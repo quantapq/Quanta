@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Quanta: post-quantum proof-of-work chain. Website, explorer, faucet, miner, proof demo and web wallet.",
   "scripts": {
-    "dev": "node dev/server.mjs"
+    "dev": "node dev/server.mjs",
+    "miner": "node tools/miner.mjs"
   },
   "dependencies": {
     "@noble/hashes": "2.5.0",
