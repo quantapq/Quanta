@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Quanta</title>
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/kit.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/home.css">
+<style>
+  .admin { display: grid; grid-template-columns: 5fr 6fr; gap: 64px var(--gap); align-items: start; }
+  @media (max-width: 900px) { .admin { grid-template-columns: 1fr; } }
+  .admin .stack > * + * { margin-top: 32px; }
+  .hint { font-size: .8125rem; color: var(--muted); margin-top: 8px; }
+  .preview { border: 1px solid var(--rule); border-radius: 24px; padding: 32px; }
+  .preview .ca { margin-top: 16px; }
+  .saved { font-size: .875rem; color: var(--muted); }
+  .login { max-width: 520px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header data-site></header>
+<main id="main" class="app-main">
+  <div class="wrap" style="padding-top:calc(var(--header) + 64px);padding-bottom:128px">
+    <span class="label left">Admin</span>
+
+    <section id="signin" class="login" hidden>
+      <h1 class="d-m">Sign in</h1>
+      <p class="body" style="margin:16px 0 40px">Change the X account and the $QNTA contract address that every page shows.</p>
+      <form id="login-form" class="stack">
+        <label class="field"><span>Admin password</span><input class="input" id="pw" type="password" autocomplete="current-password" required></label>
+        <div class="err" id="login-err"></div>
+        <div><button class="btn" id="login-btn" type="submit">Sign in</button></div>
+      </form>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="admin">
+        <div>
+          <h1 class="d-m">X and contract address</h1>
+          <p class="body" style="margin-top:16px">Saved on the node and shown on every page at once: the X links in the menu and footer, and the contract address on the homepage.</p>
+          <p class="saved" id="saved" style="margin-top:24px"></p>
+        </div>
+        <form id="site-form" class="stack" novalidate>
+          <label class="field"><span>X account</span><input class="input" id="x" autocomplete="off" spellcheck="false" placeholder="https://x.com/name or @name"></label>
+          <div class="err" id="x-err"></div>
+          <label class="field"><span>$QNTA contract address on Robinhood Chain</span><input class="input mono" id="ca" autocomplete="off" spellcheck="false" placeholder="0x… (40 characters)"></label>
+          <div class="hint">Leave it empty until launch: the homepage then says the address is announced at launch.</div>
+          <div class="err" id="ca-err"></div>
+          <div class="preview">
+            <div class="small muted">How it shows on the homepage</div>
+            <div class="ca" id="pv-ca"><span class="ca-k">CA · Robinhood Chain</span><span class="ca-v mono" id="pv-ca-v"></span><span class="ca-copy" style="display:inline-flex;align-items:center">Copy</span></div>
+            <div class="tag" id="pv-none" style="margin-top:16px">Contract address announced at launch</div>
+            <p class="small muted" style="margin-top:16px">X link: <a class="link" id="pv-x" target="_blank" rel="noopener"></a></p>
+          </div>
+          <div class="err" id="save-err"></div>
+          <div class="row" style="gap:24px"><button class="btn" id="save" type="submit">Save</button><button class="link" id="logout" type="button">Sign out</button></div>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+<footer data-site></footer>
+<script type="module" src="/assets/js/admin.js"></script>
+</body>
+</html>

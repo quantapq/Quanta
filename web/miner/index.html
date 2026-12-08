@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miner — Quanta</title>
+<meta name="description" content="Mine devnet QNTA in your browser.">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://quantapq.xyz/miner/">
+<meta property="og:site_name" content="Quanta">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quantapq.xyz/miner/">
+<meta property="og:title" content="Miner — Quanta">
+<meta property="og:description" content="Mine devnet QNTA in your browser.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@quanta_pq">
+<link rel="stylesheet" href="/assets/css/kit.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<style>
+  .rig { display: grid; grid-template-columns: 5fr 7fr; gap: 64px var(--gap); align-items: start; }
+  @media (max-width: 900px) { .rig { grid-template-columns: 1fr; } }
+  .speed { font-size: var(--d-xl); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .speed small { font-size: .3em; letter-spacing: -.02em; color: var(--muted); margin-left: 8px; }
+  .found { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+  .state-word { display: inline-flex; align-items: center; gap: 8px; font-size: .875rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header data-site></header>
+<main id="main">
+  <section class="app-hero">
+    <div class="art" data-art="strands" style="opacity:.55"></div>
+    <div class="wrap over">
+      <span class="label left">Miner</span>
+      <h1 class="d-l lines">Mine with the computer<br>you already have</h1>
+      <p class="body reveal">Your browser runs the chain’s scrypt in background threads, asks the node for work and sends back every block it finds. Each block pays 10 devnet <span data-brand="ticker">QNTA</span> to your address.</p>
+    </div>
+  </section>
+  <div class="wrap app-main">
+    <div class="rig">
+      <form id="form" class="stack" novalidate>
+        <label class="field"><span>Mine to this address</span><input class="input mono" id="addr" autocomplete="off" spellcheck="false" placeholder="0x…"></label>
+        <div class="err" id="err" role="alert" style="margin-top:8px"></div>
+        <div class="row" style="justify-content:space-between">
+          <div><div class="small muted" style="margin-bottom:8px">Threads</div>
+            <div class="stepper"><button type="button" id="less" aria-label="Fewer threads">−</button><output id="threads">1</output><button type="button" id="more" aria-label="More threads">+</button></div></div>
+          <div class="small muted" id="cores" style="max-width:16em;text-align:right"></div>
+        </div>
+        <label class="check-line"><input type="checkbox" id="keep" checked> Keep mining while this tab is in the background</label>
+        <div class="row" style="gap:24px;margin-top:32px"><button class="btn" id="go" type="submit">Start mining</button><a class="link" href="/wallet/">Need an address?</a></div>
+        <p class="note">Mining uses your processor and may warm your computer. It stops when you close the tab.</p>
+      </form>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:24px"><span class="state-word"><span class="dot" id="dot"></span><span id="state">Not mining</span></span><span class="small muted num" id="clock">0:00</span></div>
+        <div class="speed" id="speed">0<small>H/s</small></div>
+        <svg class="spark" viewBox="0 0 60 100" preserveAspectRatio="none" aria-hidden="true" style="margin-top:24px">
+          <defs><linearGradient id="sparkfill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".12"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+          <path class="a" id="area" d=""/><path class="l" id="line" d=""/></svg>
+        <div class="cols-3" style="margin-top:32px">
+          <div class="stat"><div class="h-l num" id="tries">0</div><div class="k">Tries</div></div>
+          <div class="stat"><div class="h-l num" id="blocks">0</div><div class="k">Blocks found</div></div>
+          <div class="stat"><div class="h-l num" id="eta">–</div><div class="k">Expected time a block</div></div>
+        </div>
+        <dl class="kv" style="margin-top:32px">
+          <dt>Working on</dt><dd class="num" id="height">–</dd>
+          <dt>Difficulty</dt><dd class="num" id="diff">–</dd>
+          <dt>Your share now</dt><dd class="num" id="share">–</dd>
+        </dl>
+        <div class="log" id="log" style="margin-top:24px" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="spacer-m"></div>
+    <h2 class="h-l" style="margin-bottom:20px">Blocks you found</h2>
+    <div id="found"><div class="empty">None yet. With a few threads, a block takes minutes on the devnet.</div></div>
+  </div>
+</main>
+<footer data-site></footer>
+<script type="module" src="/assets/js/miner.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Break it — Quanta</title>
+<meta name="description" content="Take a real Quanta payment, flip one bit, and watch its signature check fail.">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://quantapq.xyz/proof/">
+<meta property="og:site_name" content="Quanta">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quantapq.xyz/proof/">
+<meta property="og:title" content="Break it — Quanta">
+<meta property="og:description" content="Take a real Quanta payment, flip one bit, and watch its signature check fail.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@quanta_pq">
+<link rel="stylesheet" href="/assets/css/kit.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<style>
+  .verdict { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: var(--gap); align-items: end; }
+  .verdict .v { font-size: var(--d-m); line-height: 1; letter-spacing: -.03em; }
+  .verdict .ok, .verdict .bad { transition: color .3s; }
+  @media (max-width: 900px) { .verdict { grid-template-columns: 1fr 1fr; } .verdict > :last-child { grid-column: 1 / -1; } }
+  .grids { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--gap); margin-top: 48px; }
+  @media (max-width: 900px) { .grids { grid-template-columns: 1fr; } }
+  .grid-box canvas { width: 100%; height: auto; image-rendering: pixelated; cursor: crosshair; border-radius: 8px; background: #18181808; touch-action: manipulation; }
+  .grid-box .list-head { margin-bottom: 12px; }
+  .flips { font-family: var(--mono); font-size: .75rem; color: var(--muted); min-height: 1.4em; margin-top: 10px; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header data-site></header>
+<main id="main">
+  <section class="app-hero">
+    <div class="wrap">
+      <span class="label left">Break it</span>
+      <h1 class="d-l lines">Flip one bit.<br>Watch it fail.</h1>
+      <p class="body reveal">This takes a real payment from the chain and checks both signatures on your device. Click any square to flip one bit of that byte, then check again. One of two is never enough.</p>
+    </div>
+  </section>
+  <div class="wrap app-main">
+    <div class="card">
+      <div class="verdict">
+        <div><div class="small muted" style="margin-bottom:10px">ML-DSA-65</div><div class="v" id="v1">–</div></div>
+        <div><div class="small muted" style="margin-bottom:10px">SLH-DSA-SHA2-128s</div><div class="v" id="v2">–</div></div>
+        <div><div class="h-m" id="say">Taking a payment from the chain…</div><div class="small muted" id="meta" style="margin-top:8px"></div></div>
+      </div>
+      <div class="row" style="margin-top:32px;gap:12px">
+        <button class="btn" id="flip" type="button" disabled>Flip a random bit</button>
+        <button class="btn ghost" id="undo" type="button" disabled>Put it back</button>
+        <button class="btn ghost" id="other" type="button">Take another payment</button>
+      </div>
+    </div>
+    <div class="grids">
+      <div class="grid-box"><div class="list-head"><span class="h-s">ML-DSA-65 signature</span><span class="small muted">3,309 bytes</span></div><canvas id="g1" aria-label="ML-DSA signature bytes; click to flip a bit"></canvas><div class="flips" id="f1"></div></div>
+      <div class="grid-box"><div class="list-head"><span class="h-s">SLH-DSA signature</span><span class="small muted">7,856 bytes</span></div><canvas id="g2" aria-label="SLH-DSA signature bytes; click to flip a bit"></canvas><div class="flips" id="f2"></div></div>
+    </div>
+    <p class="note" style="margin-top:32px">Both checks run in your browser with the same code the wallet uses. The page only reads from the node; nothing you flip is sent anywhere.</p>
+  </div>
+</main>
+<footer data-site></footer>
+<script type="module" src="/assets/js/proof.js"></script>
+</body>
+</html>

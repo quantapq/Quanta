@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorer — Quanta</title>
+<meta name="description" content="Look up any Quanta block, payment or address.">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://quantapq.xyz/explorer/">
+<meta property="og:site_name" content="Quanta">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quantapq.xyz/explorer/">
+<meta property="og:title" content="Explorer — Quanta">
+<meta property="og:description" content="Look up any Quanta block, payment or address.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@quanta_pq">
+<link rel="stylesheet" href="/assets/css/kit.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header data-site></header>
+<main id="main">
+  <section class="app-hero compact">
+    <div class="wrap">
+      <div class="search" role="search">
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a block number, payment id or address" aria-label="Search">
+        <button type="button" id="go">Search →</button>
+        <div class="suggest" id="suggest" role="listbox"></div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap app-main" id="view" aria-live="polite"></div>
+</main>
+<footer data-site></footer>
+<script type="module" src="/assets/js/explorer.js"></script>
+</body>
+</html>

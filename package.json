@@ -1,0 +1,16 @@
+{
+  "name": "quanta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Quanta: post-quantum proof-of-work chain. Website, explorer, faucet, miner, proof demo and web wallet.",
+  "scripts": {
+    "dev": "node dev/server.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0",
+    "@noble/post-quantum": "0.7.1",
+    "@scure/bip39": "^2.4.0",
+    "uqr": "^0.1.3"
+  }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet — Quanta</title>
+<meta name="description" content="A Quanta wallet: both post-quantum keys are made and kept on your device.">
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://quantapq.xyz/wallet/">
+<meta property="og:site_name" content="Quanta">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quantapq.xyz/wallet/">
+<meta property="og:title" content="Wallet — Quanta">
+<meta property="og:description" content="A Quanta wallet: both post-quantum keys are made and kept on your device.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@quanta_pq">
+<link rel="stylesheet" href="/assets/css/kit.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/wallet.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header data-site></header>
+<main id="main">
+  <div class="art wallet-art" data-art="strands" aria-hidden="true"></div>
+  <div class="wrap wallet over">
+    <nav class="tabs" id="tabs" aria-label="Wallet" hidden>
+      <a href="#/overview">Overview</a><a href="#/send">Send</a><a href="#/receive">Receive</a><a href="#/activity">Activity</a><a href="#/settings">Settings</a>
+      <button type="button" class="lock" id="lock">Lock</button>
+    </nav>
+    <div id="screen" aria-live="polite"></div>
+  </div>
+</main>
+<footer data-site></footer>
+<script type="module" src="/assets/js/wallet.js"></script>
+</body>
+</html>
