@@ -77,3 +77,12 @@ Token $QNTA launch di **Robinhood Chain**. Link X dan contract address (CA) diub
   - Input divalidasi di server: X harus link `x.com`/`twitter.com` atau `@nama`, CA harus `0x` + 40 hex.
 - Kalau node tidak bisa dihubungi (misalnya web di-host statis), dipakai nilai cadangan dari `web/assets/js/config.js` (`BRAND.x`, `TOKEN.address`).
 - Di produksi, jalankan admin hanya lewat HTTPS dan pakai password yang kuat.
+
+## Deploy (VPS)
+
+Server produksi memakai file di `deploy/`:
+
+- `quanta.service`: layanan systemd. Berjalan sebagai user `quanta` di `/opt/quanta`, hanya di `127.0.0.1:4310`. Password admin dibaca dari `/etc/quanta.env`.
+- `nginx-quantapq.xyz.conf`: reverse proxy untuk `quantapq.xyz` dan `www`. HTTPS ditambahkan dengan `certbot --nginx -d quantapq.xyz -d www.quantapq.xyz` setelah DNS mengarah ke VPS.
+
+Update kode di server: `cd /opt/quanta && git pull && systemctl restart quanta`.

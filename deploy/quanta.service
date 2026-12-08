@@ -1,0 +1,25 @@
+# /etc/systemd/system/quanta.service: Quanta site, devnet and admin API for quantapq.xyz
+# The admin password goes in /etc/quanta.env (chmod 600):  QUANTA_ADMIN_PASSWORD=…
+[Unit]
+Description=Quanta site + devnet + admin API (quantapq.xyz)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=quanta
+Group=quanta
+WorkingDirectory=/opt/quanta
+Environment=NODE_ENV=production PORT=4310 HOST=127.0.0.1 TRUST_PROXY=1
+EnvironmentFile=/etc/quanta.env
+ExecStart=/usr/bin/node dev/server.mjs
+Restart=always
+RestartSec=3
+MemoryMax=350M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/quanta/dev/data
+
+[Install]
+WantedBy=multi-user.target

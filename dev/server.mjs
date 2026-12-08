@@ -3,6 +3,7 @@
 // Not the production node: one process, no peers, simple difficulty. State is kept in dev/data/chain.json.
 //   npm run dev            -> http://localhost:4310
 //   PORT=5000 npm run dev
+//   HOST=0.0.0.0 TRUST_PROXY=1 …    (see the comments by HOST below)
 //   QUANTA_ADMIN_PASSWORD=… npm run dev   (the admin panel at /admin/; without it a password is made and saved in dev/data/admin-password.txt)
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
@@ -16,6 +17,11 @@ import * as Q from '../web/assets/js/protocol.js';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const WEB = join(ROOT, 'web'), MODULES = join(ROOT, 'node_modules'), DATA = join(ROOT, 'dev', 'data');
 const PORT = Number(process.env.PORT) || 4310;
+// Listens on this machine only by default; a reverse proxy (nginx) faces the internet. HOST=0.0.0.0 to open it up.
+const HOST = process.env.HOST || '127.0.0.1';
+// Behind nginx every request comes from 127.0.0.1: with TRUST_PROXY=1 the visitor's address is read from X-Real-IP,
+// which nginx sets, so the faucet's daily limit and the admin login limit apply per visitor.
+const clientIp = (req) => (process.env.TRUST_PROXY && req.headers['x-real-ip']) || req.socket.remoteAddress;
 
 // ---- the network
 const BLOCK_SECONDS = 20, WINDOW = 12, REWARD = 10n * Q.COIN, PREMINE = 5_000n * Q.COIN, GIFT = 2n * Q.COIN;
@@ -370,12 +376,12 @@ const routes = {
   'POST faucet': async (key, q, req) => {
     if (!req.headers['content-type']?.startsWith('application/json')) throw problem(400, 'Send JSON like { "address": "0x…" }.');
     const { address } = JSON.parse(await readBody(req) || '{}');
-    return give(String(address ?? ''), req.socket.remoteAddress);
+    return give(String(address ?? ''), clientIp(req));
   },
   'GET site': () => siteView(),
   'POST admin': async (key, q, req) => {
     const body = JSON.parse(await readBody(req) || '{}');
-    if (key === 'login') return login(String(body.password ?? ''), req.socket.remoteAddress);
+    if (key === 'login') return login(String(body.password ?? ''), clientIp(req));
     const token = admin(req);
     if (key === 'logout') { sessions.delete(token); return { ok: true }; }
     if (key === 'site') {
@@ -433,7 +439,7 @@ createServer(async (req, res) => {
     if (!e.code || typeof e.code !== 'number') log('error: ' + (e.stack ?? e));
     json(res, typeof e.code === 'number' ? e.code : 500, { error: typeof e.code === 'number' ? e.message : 'Something went wrong on the node.' });
   }
-}).listen(PORT, () => { log(`Quanta devnet ${network.name} at http://localhost:${PORT}`); log(`admin panel: http://localhost:${PORT}/admin/ (password from ${ADMIN.from})`); });
+}).listen(PORT, HOST, () => { log(`Quanta devnet ${network.name} at http://localhost:${PORT}`); log(`admin panel: http://localhost:${PORT}/admin/ (password from ${ADMIN.from})`); });
 
 // ---- saving and loading
 function persist() {
